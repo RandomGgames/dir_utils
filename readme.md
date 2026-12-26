@@ -7,7 +7,7 @@ Small Python utilities for directories, files, and ZIP archives. The module requ
 This repository is intended to be included in other projects as a Git submodule. From the root of the parent project:
 
 ```bash
-git submodule add https://github.com/RandomGgames/dir_utils
+git submodule add https://github.com/RandomGgames/dir_utils utils/dir_utils
 ```
 
 Install `send2trash` to use `send_to_recycle_bin`:
@@ -23,7 +23,7 @@ On Windows, install `pywin32` as well to use `get_windows_details`. Both depende
 Import utilities from the package:
 
 ```python
-from dir_utils import ensure_dir, generate_hash, get_files_list, zip_files
+from utils.dir_utils import ensure_dir, generate_hash, get_files_list, zip_files
 
 files = get_files_list("input", recursive=True)
 zip_files(files, "archive.zip")
