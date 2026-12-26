@@ -237,6 +237,47 @@ def get_files_list(root: str | Path, recursive: bool = False) -> list[Path]:
         raise
 
 
+def get_dirs_list(root: str | Path, recursive: bool = False) -> list[Path]:
+    """
+    Retrieves a list of subdirectory paths from the specified directory.
+
+    Args:
+        root (str or Path): The path to the directory from which subdirectories are retrieved.
+        recursive (bool, optional): If True, returns all subdirectories in the tree. Defaults to False.
+
+    Returns:
+        list[Path]: Subdirectory paths found directly under root, or throughout its tree if `recursive` is True.
+
+    Raises:
+        NotADirectoryError: Raised if the provided path does not exist or is not a directory.
+    """
+    root = Path(root)
+
+    if not root.is_dir():
+        raise NotADirectoryError(f"Expected a directory, got: {root}")
+
+    try:
+        found_directories = []
+        directories_to_scan = [root]
+
+        while directories_to_scan:
+            current_dir = directories_to_scan.pop()
+            with os.scandir(current_dir) as entries:
+                for entry in entries:
+                    if entry.is_dir(follow_symlinks=False):
+                        directory = Path(entry.path)
+                        found_directories.append(directory)
+                        if recursive:
+                            directories_to_scan.append(directory)
+
+        logger.debug("Found %s directories in %s (recursive=%s)", len(found_directories), root, recursive)
+        return found_directories
+
+    except Exception:
+        logger.exception("Failed to get directories list for %s", root)
+        raise
+
+
 def get_file_count(path: str | Path, extensions: list[str] | None = None, recursive: bool = False) -> int:
     """Count files, optionally filtering suffixes case-insensitively and visiting subfolders.
 
